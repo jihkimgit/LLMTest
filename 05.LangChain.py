@@ -40,6 +40,21 @@ def tiktoken_len(text):
     tokens = tokenizer.encode(text)   
     return len(tokens)
 
+print(pages[1].page_content) 
+print("\nToken count: ", tiktoken_len(pages[1].page_content))
+
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+text_splitter = RecursiveCharacterTextSplitter(     
+    chunk_size=1000, 
+    chunk_overlap=0, 
+    length_function=tiktoken_len 
+) 
+
+texts = text_splitter.split_documents(pages)
+
+print(len(texts[1].page_content))
+print(tiktoken_len(texts[1].page_content))
+
 EMBEDDING_MODEL_NAME = 'text-embedding-3-large'
 
 from langchain_openai import AzureOpenAIEmbeddings  
@@ -62,9 +77,17 @@ print("Embedding dimension:", len(embeddings[0]))
 print("Number of embeddings:", embeddings[0]) 
 
 from numpy import dot 
-from numpy.linalg 
-import norm 
+from numpy.linalg import norm 
 import numpy as np  
 def cos_sim(A, B):   
-    return dot(A, B)/(norm(A)*norm(B)) 
+    return dot(A, B)/(norm(A)*norm(B))
+
+from langchain_community.vectorstores import Chroma  
+
+db = Chroma.from_documents(
+             pages, 
+             embedding=embedding_model,
+             persist_directory="./chroma_db"
+     )
+
  
